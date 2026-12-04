@@ -78,3 +78,4 @@
 12. Ubuntu 로그인 및 설치 검증
     => ubuntu-server login: agent-admin
     => password : q2..12
+    => 로그인이 되면 agent-admin@ubuntu-server:~$처럼 나옵니다.
