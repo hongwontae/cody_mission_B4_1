@@ -1,0 +1,9 @@
+1. ISO 파일
+    => ISO 파일은 CD, DVD와 같은 광학 디스크의 데이터와 파일 시스템 구조를 하나의 파일로 담은 디스크 이미지입니다.
+    => VirtualBox에서는 ISO 파일을 가상의 광학 드라이브에 연결할 수 있습니다.
+    => 가상 머신을 처음 실행하면 연결된 ISO 파일을 통해 부팅하고, Ubuntu 설치 프로그램을 실행하게 됩니다.
+
+
+2. ubuntu server 다운로드
+    2-1. https://releases.ubuntu.com/22.04.5/?utm_source=chatgpt.com
+    2-2. 64-bit PC (AMD64) server install image 선택해서 다운로드
