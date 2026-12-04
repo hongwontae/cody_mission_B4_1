@@ -1,0 +1,36 @@
+1. 리눅스
+    1-1. Linux는 엄밀하게 말하면 운영체제의 커널(Kernel)을 의미합니다.
+    1-2. 커널만으로는 우리가 일상적으로 사용하는 운영체제 환경이 완성되지 않습니다.
+        => 명령어를 입력하는 Shell, 파일을 관리하는 프로그램, 시스템 라이브러리 등도 필요하기 때문입니다.
+
+
+2. Linux 배포판(Distribution)
+    2-1. Linux 커널에 시스템 라이브러리, Shell, 시스템 관리 도구, 패키지 관리자 등을 결합하여
+         실제로 사용할 수 있는 운영체제 환경을 구성한 것을 Linux 배포판입니다.
+    2-2. 리눅스 프로그램 설치 명령어 차이
+        => ubuntu : sudo apt install nginx
+        => fedora : sudo dnf install nginx
+        => arch_linux : sudo pacman -S nginx
+        => 모두 Linux 기반이지만 사용하는 패키지 관리자가 다릅니다.
+        => 동일한 Linux 커널 계열을 사용한다고 해서 운영체제의 모든 사용 방법이 동일한 것은 아닙니다.
+
+
+3. Ubuntu Desktop과 Ubuntu Server
+    3-1. Ubuntu에도 용도에 따른 종류가 존재합니다.
+    3-2. 차이
+    구분	            Ubuntu Desktop	    Ubuntu Server
+    주 용도	            개인 PC, 개발	      서버 운영
+    기본 GUI	        있음	             없음
+    주요 사용 방식	     마우스, 터미널	        터미널
+    Linux 커널 기반	     O	                 O
+    APT 패키지 관리자     O	                  O
+
+    3-3. 서버 운영을 배우는 것이 목적이므로 Ubuntu Server 22.04 LTS를 사용하는 것이 효율적입니다.
+    3-4. LTS는 Long Term Support의 약자, 장기간 유지보수 및 보안 업데이트를 제공하는 버전입니다.
+
+
+4. Linux 커널 버전과 Ubuntu 버전
+    4-1. Linux 커널 버전을 확인하는 명령어
+        => uname -r
+    4-2. Ubuntu 배포판 정보를 확인하는 명령어
+        => cat /etc/os-release
