@@ -1,0 +1,56 @@
+1. orbstack 존재 확인
+    => orb version
+
+2. 생성된 Linux machine 확인
+    => orb list
+
+3. orb create ubuntu:jammy ubuntu-server
+    => Windows에서 설치했던 Ubuntu와 동일한 배포판 버전을 설치하는 것입니다.
+    => orb create -> Linux Machine 생성
+    => ubuntu -> Linux 배포판
+    => jammy -> Ubuntu 22.04 LTS의 코드명
+    => ubuntu-server -> 생성할 머신의 이름
+
+4. orb create --memory 4G --cpus 2 --disk 25G ubuntu:jammy ubuntu-server
+    => 하드웨어 자원까지 직접 제한
+    => 메모리 4, cpu 2, 디스크 25
+
+5. orb -m ubuntu-server
+    => 설치한 ubuntu로 접속하는 명령어
+
+6. ububtu 설치 검증
+    6-1. cat /etc/os-release : 리눅스 배포판 및 버전
+    6-2. uname -r : 커널 버전
+    6-3. uname -m : cpu 아키텍처
+
+7. virtual box와 다른 부분
+    7-1. pwd를 실행했을 때 /Users/사용자이름/Desktop/cody_mission_B4_1이 출력됩니다.
+    7-2. 는 OrbStack이 macOS의 파일 시스템을 Linux 환경에서도 접근할 수 있도록 연결해 주기 때문입니다.
+    7-3. OrbStack은 macOS 사용자와 동일한 이름의 Linux 계정을 자동으로 생성하고,
+         기본적으로 해당 사용자에게 비밀번호 없는 sudo 권한을 부여합니다.
+    7-4. 따라서 Windows에서 ubuntu를 설치했을 때 직접 진행했던 사용자 계정 생성 과정이 생략된 상태입니다.
+
+
+8. 사용자 계정 생성 및 사용
+    8-1. 사용자 계정 생성 명령어
+        => sudo adduser agent-admin
+        => 명령어를 실행하면 다음과 같은 정보를 입력하게 됩니다.
+        => New password, Retype new password, Full Name..
+        => agent-admin / q2tlxm@12
+
+    8-2. sudo 권한 부여
+        => sudo usermod -aG sudo agent-admin
+        => usermod : 기존 사용자 정보 수정
+        => -a : 기존 그룹을 유지하면서 추가
+        => G : 보조 그룹 지정
+        => sudo : 추가할 그룹 이름
+        => agent-admin : 대상 사용자
+
+    8-3. 사용자 계정 전환
+        => su - agent-admin
+        => - 옵션은 전환하려는 사용자의 로그인 환경까지 불러오는 옵션입니다.
+        => 전환 완료 : agent-admin@ubuntu-server:~$
+    
+    8-4. 사용자 계정 검증
+        => whoami = agent-admin
+        => pwd = /home/agent-admin

@@ -15,7 +15,7 @@
 3. 언어 및 키보드 설정
     3-1. Language selection
         => English를 선택하고 Enter
-3-2. Installer update
+    3-2. Installer update
         => Continue without updating을 선택
         => 운영체제 업데이는 차후에 진행합니다.
     3-3. Keyboard configuration

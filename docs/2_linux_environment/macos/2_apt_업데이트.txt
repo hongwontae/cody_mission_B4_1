@@ -1,0 +1,8 @@
+1. 패키지 목록 갱신
+    => sudo apt update
+
+2. 업데이트 가능한 패키지 확인
+    => apt list --upgradable
+
+3. 설치된 패키지 업데이트
+    => sudo apt upgrade -y
