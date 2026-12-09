@@ -1,0 +1,59 @@
+1. 기본 그룹과 보조 그룹의 차이
+    구분	        기본 그룹	                                보조 그룹
+    영어 명칭	     Primary Group	                           Supplementary Group
+    소속 개수	     하나	                                    0개 이상
+    주요 역할	     사용자의 기본 그룹 및 파일 생성 시 소유 그룹 결정	  추가적인 접근 권한 부여
+    정보 저장 위치	  /etc/passwd의 GID 항목	                  일반적으로 /etc/group의 구성원 항목
+    변경 방법	     usermod -g	                               usermod -aG 등
+
+
+2. 사용자와 동일한 이름의 그룹이 존재하는 이유
+    2-1. Ubuntu에서 다음 명령어로 사용자를 생성 -> sudo adduser agent-dev
+    2-2. 일반적인 기본 설정에서는 다음 두 가지가 함께 생성됩니다.
+        => 사용자 계정 agent-dev (UID : 1002)
+        => 사용자 전용 그룹 agent-dev (GID : 1002)
+    2-3. 이를 UPG(User Private Group) 방식이라고 합니다.
+
+
+3. 기본 그룹이 필요한 이유
+    3-1. 기본 그룹의 대표적인 역할은 새로운 파일이나 디렉터리를 생성할 때 소유 그룹을 결정하는 것입니다.
+    3-2. 현재 agent-admin 계정에서 다음 명령어를 실행
+        => touch group_test.txt, ls -l group_test.txt
+        => -rw-rw-r-- 1 agent-admin agent-admin 0 Dec 9 group_test.txt
+    3-3. 소유 그룹이 sudo가 아니라 agent-admin
+        => 로그인 직후에는 보통 사용자의 기본 그룹 GID가 유효 GID로 설정
+        => 파일을 생성할 때 일반적으로 프로세스의 유효 GID가 소유 그룹으로 사용됩니다.
+
+
+4. 보조 그룹이 필요한 이유
+    4-1. 기본 그룹 외에도 다른 그룹에 소속되어 추가적인 권한을 이용할 수 있도록 하기 위해서입니다.
+
+
+5. 기본 그룹과 보조 그룹의 정보 저장 방식
+    5-1. /etc/passwd에 다음과 같이 저장되어 있다고 가정
+        => agent-admin:x:1001:1001::/home/agent-admin:/bin/bash
+        => 네 번째 항목인 1001이 기본 그룹의 GID입니다.
+    5-2. /etc/group에는 다음과 같이 저장되어 있다고 가정
+        => agent-admin:x:1001:
+        => sudo:x:27:agent-admin
+        => agent-core:x:1003:agent-admin
+    5-3. agent-admin 그룹의 구성원 항목은 비어 있는데 왜 agent-admin 사용자가 해당 그룹에 소속 있을까
+        => /etc/passwd에 기본 그룹의 GID가 기록되어 있기 때문입니다.
+
+
+6. 기본 그룹과 보조 그룹 확인 실습
+    6-1. id
+        => uid=1000(agent-admin) gid=1000(agent-admin) groups=1000(agent-admin),27(sudo)
+        => uid는 사용자 식별 번호, gid는 현재 유효 그룹 식별 번호, groups는 현재 프로세스의 그룹 소속 정보
+
+
+7. 기본 그룹과 보조 그룹 변경 명령어
+    7-1. 기본 그룹 변경
+        => sudo usermod -g agent-core agent-dev
+        => agent-dev 사용자의 기본 그룹을 agent-core로 변경하는 명령어입니다.
+    
+    7-2. 보조 그룹 추가
+        => sudo usermod -aG agent-core agent-dev
+        => agent-dev 사용자를 기존 그룹 소속은 유지하면서 agent-core 보조 그룹에 추가하는 명령어입니다.
+    
+    7-3. 룹 변경 사항은 기존 로그인 세션에 즉시 반영되지 않을 수 있으므로 로그아웃 후 다시 로그인하는 것이 좋습니다.

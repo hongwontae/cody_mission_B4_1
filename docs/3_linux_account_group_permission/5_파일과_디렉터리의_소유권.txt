@@ -1,0 +1,42 @@
+1.  소유권
+    1-1. 리눅스의 모든 일반 파일과 디렉터리에는 다음 두 가지 소유권 정보가 존재합니다.
+    1-2. 소유 사용자(Owner) : 해당 파일을 소유하는 사용자
+    1-3. 소유 그룹(Group) : 해당 파일의 그룹 권한이 적용되는 그룹
+    1-4. 리눅스 커널은 이러한 소유권 정보와 접근 권한 정보를 이용해 프로세스가 파일에 접근할 수 있는지 판단합니다.
+
+
+2. 파일의 소유권 확인
+    2-1. touch ownership_test.txt
+    2-2. ls -l ownership_test.txt
+    2-3. -rw-rw-r-- 1 agent-admin agent-admin 0 Dec  9 17:00 ownership_test.txt
+        => 접근권한 소유_사용자 소유_그룹 날짜 파일_이름
+    2-4. 반적인 환경에서는 파일을 생성한 프로세스의 사용자와 유효 그룹을 기반으로 소유권이 결정됩니다.
+
+
+3. 소유권과 접근 권한의 차이
+    => 소유권은 누구에게 어떤 종류의 접근 권한을 적용할 것인가를 결정하고, 접근 권한은 어떤 작업을 허용할 것인가를 결정합니다.
+
+
+4. 커널의 파일 접근 권한 판단 순서
+    4-1. 파일의 소유 사용자와 일치하는가?
+        => 일치하면 소유 사용자의 권한을 사용합니다. 일치하지 않으면 4-2
+    4-2. 소유 그룹에 속하는가?
+        => 일치하면 소유 그룹 권한을 사용합니다. 일치하지 않으면 deny
+    4-3. 파일의 소유 사용자와 소유 그룹이 충돌하면 소유 사용자를 우선시 합니다.
+
+
+5. 소유권 변경 명령어
+    5-1. 소유 사용자를 변경하는 명령어 (Change Owner)
+        => sudo chown agent-dev ownership_test.txt
+    5-2. 소유 사용자와 소유 그룹을 동시에 변경하는 명령어
+        => sudo chown agent-dev:agent-core ownership_test.txt
+    5-3. 소유 그룹만 변경하는 명령어 (Change Group)
+        => sudo chgrp agent-common ownership_test.txt
+
+
+6. 간단한 소유권 변경 실습
+    6-1. touch ownership_test.txt, ls -l ownership_test.txt
+    6-2. sudo chgrp agent-common ownership_test.txt, ls -l ownership_test.txt
+    6-3. sudo chown agent-dev:agent-core ownership_test.txt, ls -l ownership_test.txt
+    6-4. ls -ln ownership_test.txt
+    6-5. sudo rm ownership_test.txt
