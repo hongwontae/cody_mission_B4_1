@@ -12,9 +12,9 @@
         => #PermitRootLogin prohibit-password -> PermitRootLogin no 로 수정합니다.
     2-3. ctrl + o 저장 -> enter -> ctrl + x 닫기
     2-4. sudo sshd -t
-        => 설정 적용
+        => 설정 파일 문법 검사
     2-5. sudo systemctl restart ssh
-        => 시스템 재시작
+        => SSH 서비스 재시작
     2-6. sudo sshd -T | grep permitrootlogin
         => 설정 적용 확인
         => permitrootlogin no
@@ -24,7 +24,7 @@
     3-1. hostname -I
         => ip주소를 확인합니다.
     3-2. root 계정으로 접속
-        => ssh -p 20022 root@192.168.139.210
+        => ssh -p 20022 root@192.168.139.???
         => 차단
-    3-3. ssh -p 20022 agent-admin@192.168.139.210
+    3-3. ssh -p 20022 agent-admin@192.168.139.???
         => 성공

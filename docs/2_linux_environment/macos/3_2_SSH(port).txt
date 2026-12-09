@@ -1,10 +1,11 @@
-1. ssh -p 22 agent-admin@192.168.139.210
+1. ssh -p 22 agent-admin@192.168.139.???
     => 다른 터미널에서 ubuntu 서버에 SSH 접근하는 명령어입니다.
     => 접속 대상 : 192.168.139.210
     => 접속 포트 : 22
     => 로그인 계정 : agent-admin
     => 최초 접속에서는 서버의 호스트 키를 신뢰할 것인지 물어봅니다. 두 번쨰는 넘어갑니다.
     => 최초 접속 시 서버의 공개 호스트 키가 macOS의 ~/.ssh/known_hosts 파일에 저장되었기 때문입니다.
+    => hostname -I로 ip 번호 알 수 있습니다.
 
 
 2. SSH 포트 변경 및 Root 원격 접속 차단
@@ -21,12 +22,14 @@
         => 설정 변경 후 문제가 발생하면 기존 설정으로 복구할 수 있습니다.
     
     2-3. 설정 파일 수정
+        => sudo nano /etc/ssh/sshd_config 설정 파일 들어가기
+        => 나노가 없다면 sudo apt install nano -y
         => port를 22에서 20022로 변경합니다. / 이 떄 #를 제거해야 합니다.
-        => ctrl+w -> 검색창 -> PermitRootLogin 입력 -> enter -> PermitRootLogin no로 변경
+        => ctrl+w -> 검색창 -> Port 검색 후 enter -> 수정
         => ctrl + o로 저장, enter -> ctrl + x로 나가기
     
     2-4. 설정 검증
-        => sudo sshd -t
+        => sudo sshd -t -> 설정 파일의 문법 오류 검사
         => sudo sshd -T | grep -E '^(port|permitrootlogin) '
         => port 20022 permitrootlogin no 가 출력되어야 합니다.
 
@@ -42,8 +45,8 @@
         => 22가 20022로 변경되었습니다.
     
     2-8. 변경된 포트로 SSH 접속
-        => ssh -p 20022 agent-admin@192.168.139.210 -> 성공
-        => ssh -p 22 -o ConnectTimeout=5 agent-admin@192.168.139.210 -> 실패
+        => ssh -p 20022 agent-admin@192.168.139.??? -> 성공
+        => ssh -p 22 -o ConnectTimeout=5 agent-admin@192.168.139.??? -> 실패
         => 허용되는 포트가 달라져서 접근할 수 없습니다.
 
 
