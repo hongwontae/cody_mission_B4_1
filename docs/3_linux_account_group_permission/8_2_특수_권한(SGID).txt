@@ -1,0 +1,44 @@
+1. 그룹은 고유한 식별 번호가 존재합니다.
+    => GID : 그룹의 고유 식별 번호
+    => RGID(Real Group ID) : 프로세스의 실제 그룹 ID
+    => EGID(Effective Group ID) : 프로세스의 유효 그룹 ID
+
+
+2. 실행 파일에 SGID를 설정하는 경우
+    => -rwxr-sr-x 1 root developers 1024 Dec 11 program
+    => 파일 소유자: root, 파일 소유 그룹: developers, SGID 설정: O
+    => 일반 사용자의 기본 그룹이 students라고 가정합니다.
+    => 실행 이전의 프로세스 정보
+        -> RUID : 1000, EUID : 1000, RGID : 1000, EGID : 1000(students)
+    => 실행 이후의 프로세스 정보
+        -> RUID : 1000, EUID : 1000, RGID : 1000, EGID : 2000(developers)
+    => 즉, SGID가 설정된 실행 파일을 실행하면 커널은 해당 프로세스의 EGID를 실행 파일의 소유 그룹 GID로 변경합니다.
+
+
+3. 디렉터리에 SGID를 설정하는 경우
+    3-1. 일반적으로 사용자가 파일을 생성하면 해당 파일의 소유 그룹은 생성한 프로세스의 유효 그룹으로 설정됩니다.
+    3-2. SGID가 설정된 디렉터리 내부에서 새로운 파일이나 디렉터리를 생성하면 부모 디렉터리의 소유 그룹을 상속받습니다.
+    3-3. 예시 
+        => 다음과 같은 디렉토리 존재 -> drwxrwxr-x  root developers project
+        => 두 사용자가 해당 디렉터리에 파일을 생성할 권한을 가지고 있다고 가정합니다.
+            -> 사용자 : hong / 기본 그룹 students
+            -> 사용자 : kim / 기본 그룹 : engineers
+
+        => SGID가 없는 디렉토리
+            -> project/의 그룹은 developers
+            -> hong.txt는 students
+            -> kim.txt는 engineers
+        
+        => SGID가 있는 디렉토리
+            -> project/의 그룹은 developers
+            -> hong.txt의 그룹은 developers
+            -> kim.txt의 그룹은 developers
+        
+        => 이러한 특성 때문에 여러 개발자가 하나의 프로젝트 디렉터리를 공유할 때 유용합니다.
+
+
+4. 디렉터리 SGID 설정 방법
+    4-1. chmod 2775 project
+    4-2. chmod g+s project
+    4-3. 결과
+        => d rwx rws r-x root developers project

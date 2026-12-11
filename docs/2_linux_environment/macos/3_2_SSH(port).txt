@@ -30,8 +30,8 @@
     
     2-4. 설정 검증
         => sudo sshd -t -> 설정 파일의 문법 오류 검사
-        => sudo sshd -T | grep -E '^(port|permitrootlogin) '
-        => port 20022 permitrootlogin no 가 출력되어야 합니다.
+        => sudo sshd -T | grep -E '^(port) '
+        => port 20022 가 출력되어야 합니다.
 
     2-5. SSH 서비스 재시작
         => sudo systemctl restart ssh

@@ -1,0 +1,170 @@
+1. 기존 리눅스 접근 권한의 한계
+    1-1. 리눅스의 기본 접근 권한은 세 가지 대상으로 구분했습니다.
+        => 소유자, 소유 그룹, 기타 사용자
+        => -rw-r-----  hong developers  test.txt
+
+    1-2. 다음과 같은 요구 사항이 생겼다고 가정 (kim과 park는 developers 그룹에 속하지 않는다고 가정)
+        사용자	        원하는 권한
+        hong (소유자)	 읽기, 쓰기
+        developers     그룹	읽기
+        kim	           읽기, 쓰기
+        park	       읽기
+        나머지 사용자	  접근 불가능
+    
+    1-3. 기존의 chmod만으로는 이러한 권한 구조를 그대로 구현할 수 없습니다.
+        => 기타 사용자에게 읽기 및 쓰기 권한을 부여하면 kim뿐만 아니라 다른 사용자도 접근할 수 있기 때문입니다.
+        => 이러한 문제를 해결하기 위해 ACL이 존재합니다.
+
+
+2. ACL
+    2-1. 기존의 소유자, 소유 그룹, 기타 사용자 권한 외에 
+        특정 사용자나 특정 그룹의 접근 권한을 개별적으로 설정할 수 있는 기능입니다.
+    2-2. 예시
+        => 기존 접근 권한 / 소유자 · hong (rw-), 소유 그룹 · developers(r--), 기타 사용자(---)
+        => ACL을 적용한 접근 권한
+            -> 소유자 · hong(rw-), 소유 그룹 · developers(r--), 기타 사용자(---)
+            -> 특정 사용자 · kim(rw-), 특정 사용자 · park(r--)
+
+
+3. ACL 관련 명령어
+    3-1. getfacl
+        => ACL 권한 조회
+    3-2. setfacl
+        => ACL 권한 설정 및 제거
+    3-3. Ubuntu에서 명령어가 설치되어 있지 않다면 다음과 같이 설치
+        => sudo apt install acl
+
+
+4. setfacl — 특정 사용자 권한 설정
+    4-1. setfacl -m u:kim:rw test.txt
+        => kim에게 읽기 및 쓰기 권한을 부여
+        => setfacl은 ACL 설정, -m은 ACL 항목 추가 또는 수정, u는 사용자, kim은 사용자, rw는 부여할 권한
+    4-2. -rw-rw----+ hong developers test.txt
+        => 맨 마지막의 +는 확장 ACL이 설정되어 있다는 표시입니다.
+
+
+5. ACL — 특정 사용자 및 그룹의 권한 설정
+    => -rw-r----- root developers test.txt 가정
+
+    5-1. 특정 사용자에게 권한 부여
+        => hong이라는 사용자에게 읽기 및 쓰기 권한을 부여
+        => setfacl -m u:hong:rw test.txt
+        => user:hong:rw- -> hong 사용자의 개별 권한
+    
+    5-2. 특정 그룹에게 권한 부여
+        => testers라는 그룹에 읽기 및 쓰기 권한을 부여
+        => setfacl -m g:testers:rw test.txt
+        => group:testers:rw-
+
+
+6. ACL — 접근 권한 검사 순서
+    6-1. 기존 리눅스의 접근 권한 검사 순서
+        => 파일 소유자 일치 여부 확인 -> 파일 소유 그룹 일치 여부 확인 -> 기타 사용자 권한 확인
+    6-2. ACL을 설정하면 특정 사용자와 특정 그룹에 대한 권한도 존재하기 때문에 검사 과정이 달라집니다.
+        => 파일 소유자와 일치하는가 -> 개별 사용자 ACL과 일치하는가 -> 일치하는 그룹이 존재하는가 -> 기타 사용자 권한 적용
+    6-3. 개별 사용자 권한과 그룹 권한이 충돌하는 경우
+        => 파일 소유자가 일치하고 권한이 ---이라면 acl 소유자로 넘어가지 않습니다.
+        => 즉, 일치하는 순간 권한 부족하더라도 다음 단계로 넘어가지 않습니다.
+    6-4. 그러나 일치하는 그룹이 여러 개라면 권한이 부족하면 다음으로 넘어갑니다.
+
+
+7. ACL — Mask(권한 마스크)
+    7-1. 특정 사용자와 그룹에 부여된 권한의 최대 허용 범위를 제한하는 기능입니다.
+
+    7-2. Mask의 동작 원리
+        => 다음과 같은 ACL이 설정되어 있다고 가정
+        => # file: test.txt
+            # owner: root
+            # group: developers
+
+            user::rw-
+            user:hong:rwx
+            group::rw-
+            group:testers:rwx
+            mask::r--
+            other::---
+        => hong에게 부여된 권한은 rwx지만 Mask는 r--
+        => 따라서 hong이 실제로 사용할 수 있는 권한은 r--가 되는 것입니다.
+        => 비트 AND 연산과 동일한 원리입니다.
+
+    7-3. 파일 소유자와 기타 사용자는 Mask의 영향을 받지 않습니다.
+
+    7-4. Mask는 자동으로 설정되기도 합니다.
+        => setfacl -m을 통해 개별 사용자나 그룹의 권한을 설정하면 Mask도 자동으로 재계산됩니다.
+        => setfacl -m u:hong:rwx test.txt
+        => 일반적인 경우 Mask도 rwx로 변경됩니다.
+        => 자동 재계산을 방지하려면 -n 옵션을 사용합니다.
+        => setfacl -n -m u:hong:rwx test.txt    
+
+
+8. ACL — Default ACL (기본 ACL)
+    8-1. 디렉터리 내부에서 새롭게 생성되는 파일이나 하위 디렉터리에 ACL 권한을 상속시키는 기능입니다.
+
+    8-2. Access ACL과 Default ACL의 차이
+        => Access ACL은 현재 대상에 적용되는 권한
+        => Default ACL은 앞으로 생성될 대상에 적용할 권한의 틀
+    
+    8-3. Default ACL이 필요한 이유
+        => drwxrwx--- root developers project
+        => hong에게 해당 디렉터리의 접근 권한을 부여
+        => sudo setfacl -m u:hong:rwx project
+        => hong은 project 디렉터리에 접근할 수 있습니다.
+
+        => 하지만 project 내부에서 새로운 파일이 생성된다고 해서
+             hong에게 해당 파일의 읽기 및 쓰기 권한이 자동으로 부여되는 것은 아닙니다.
+        => 이를 해결하기 위해 Default ACL을 설정합니다.
+        => sudo setfacl -m d:u:hong:rwx project
+
+    8-4. Default ACL은 새롭게 생성되는 파일 및 디렉터리에만 적용됩니다.
+
+
+9. ACL — 권한 제거 및 chmod와 ACL의 관계
+    # owner: root
+    # group: developers
+
+    user::rw-
+    user:hong:rwx
+    user:kim:r--
+    group::r--
+    group:testers:rw-
+    mask::rwx
+    other::---
+
+    9-1. 특정 사용자 ACL 제거
+        => setfacl -x u:hong test.txt
+        => -x는 특정 ACL 항목을 제거하는 옵션
+        => user:hong: 항목이 제거되고 Mask도 자동으로 재계산
+    9-2. 특정 그룹 ACL 제거
+        => setfacl -x g:testers test.txt
+    9-3. 모든 확장 ACL 제거
+        => setfacl -b test.txt
+        => 개별 사용자, 개별 그룹, Mask 등 확장 Access ACL을 제거하고 기본 접근 권한만 남깁니다.
+    9-4. Default ACL 제거
+        => setfacl -k project
+        => 현재 디렉터리의 Access ACL이나 기존 하위 파일의 ACL은 변경하지 않습니다.
+    
+10. chmod와 ACL의 관계
+    10-1. Mask가 존재하면 chmod의 그룹 권한 설정이 Mask를 변경하게 됩니다.
+    
+    user::rw-
+    user:hong:rwx
+    group::r--
+    group:testers:rw-
+    mask::rwx
+    other::---
+
+    10-2. ls -l test.txt
+        => -rw- rwx --- + root developers test.txt
+    
+    10-3. 파일 소유 그룹인 developers의 권한은 r--인데 ls -l에서는 그룹 권한이 rwx로 표시됩니다.
+        => 확장 ACL의 Mask가 존재할 경우 ls -l의 그룹 권한 자리에 Mask가 표시되기 때문입니다.
+        => rw-는 소유자, rwx는 Mask, ---은 기타사용자 +은 acl 사용 흔적
+        => ACL이 설정된 파일은 ls -l만으로 모든 권한을 정확하게 파악하기 어렵습니다.
+        => getfacl을 사용해야 합니다.
+    
+    10-4. ACL이 설정된 상태에서 chmod를 실행
+        => chmod 640 test.txt
+        => 일반적인 파일이라면 다음과 같이 권한이 설정
+        => 소유자: rw-, 그룹:   r--, 기타:   ---
+        => Mask가 존재하는 파일에서는 다음과 같이 동작
+        => 
