@@ -1,0 +1,88 @@
+1. 기존 사용자 확인
+    => id agent-admin / id agent-dev / id agent-test
+
+
+2. 사용자 생성
+    => sudo adduser agent-dev
+    => sudo adduser agent-test
+    => adduser 명령어로 사용자를 생성합니다.
+    => UID, 사용자의 동일한 이름의 기본 그룹 생성 및 GID 할당
+    => 홈 디렉토리, 기본 로그인 쉘 설정, 비밀번호 설정..
+
+
+3. 사용자 생성 검증
+    => id agent-admin / id agent-dev / id agent-test
+    => ls -l /home
+
+
+4. 관리자 권한 설정
+    => sudo usermod -aG sudo agent-admin
+    => agent-dev와 agent-test에는 불필요한 관리자 권한을 부여하지 않습니다.
+
+
+5. 기존 그룹 확인
+    => getent group agent-common
+    => getent group agent-core
+    => 존재하지 않으면 아무것도 출력되지 않습니다.
+
+
+6. 그룹 생성
+    => sudo groupadd agent-common
+    => sudo groupadd agent-core
+    => groupadd 명령어를 사용합니다.
+    => 새로운 그룹 생성, 고유한 GID 할당, /etc/group에 그룹 정보 등록, /etc/gshadow에 그룹 보안 정보 등록'
+    => 그룹을 생성했다고 사용자가 해당 그룹에 소속되는 것은 아닙니다.
+
+
+7. 사용자 그룹 할당
+    => sudo usermod -aG agent-common,agent-core agent-admin
+    => sudo usermod -aG agent-common,agent-core agent-dev
+    => sudo usermod -aG agent-common agent-test
+    => usermod를 통해 사용자 계정의 정보를 변경할 수 있습니다.
+    => -g : 사용자의 기본 그룹 변경, -G는 사용자의 보조 그룹 지정, -a는 기존 보조 그룹을 유지하면서 새로운 그룹추가
+    => sudo usermod -G agent-common agent-admin
+        -> 기본 보조 그룹에서 모든걸 지우고 agent-common만 들어갑니다.
+        => -aG를 같이 사용해서 들어가야 기존의 것을 남깁니다.
+    => getent group agent-common
+    => getent group agent-core
+    => 결과 출력
+    => agent-common:x:1004:agent-admin,agent-dev,agent-test
+    => agent-core:x:1005:agent-admin,agent-dev
+
+8. 주의 사항
+    => 그룹을 변경하더라도 
+        이미 로그인되어 있는 사용자의 쉘이나 실행 중인 프로세스에는 새로운 그룹 정보가 자동으로 반영되지 않습니다.
+    => 로그아웃 후 다시 로그인하거나 다음 명령어로 새로운 로그인 세션을 시작해야 합니다.
+
+
+9. 디렉터리 구조 생성
+    9-1. /home/agent-admin/agent-app
+    9-2. 실제 파일
+    디렉터리	            목적	                접근 허용 그룹
+    agent-app	          애플리케이션 기본 경로	  agent-common
+    upload_files	      공유 파일 저장	        agent-common
+    api_keys	          API 키 저장	          agent-core
+    bin	                  실행 스크립트 저장	     agent-core
+    /var/log/agent-app	  관제 로그 저장	        agent-core
+
+
+10. 디렉터리 생성
+    => agent-admin 계정으로 전환 -> sudo -iu agent-admin
+    => 애플리케이션 디렉터리 생성
+    => mkdir -p /home/agent-admin/agent-app
+    => mkdir -p /home/agent-admin/agent-app/upload_files
+    => mkdir -p /home/agent-admin/agent-app/api_keys
+    => mkdir -p /home/agent-admin/agent-app/bin
+    => mkdir -p 옵션
+        -> 부모 디렉터리가 존재하지 않을 경우 필요한 상위 디렉터리까지 함께 생성하는 옵션
+        -> 이미 해당 디렉터리가 존재해도 오류가 발생하지 않습니다.
+    
+    => 로그 디렉터리 생성
+    => sudo mkdir -p /var/log/agent-app
+    => /var/log는 일반 사용자가 기본적으로 쓰기 권한을 가지지 않는 디렉터리이므로 sudo를 사용해야 합니다.
+
+
+11. 생성 결과 확인
+    => ls -ld ~/agent-app
+    => ls -l ~/agent-app
+    => ls -ld /var/log/agent-app

@@ -1,0 +1,182 @@
+1. 현재 소유권 확인
+    => ls -ld /home/agent-admin/agent-app
+    => ls -l /home/agent-admin/agent-app
+    => ls -ld /var/log/agent-app
+
+
+2. 소유권 변경
+    => agent-admin 계정에서 다음 명령어를 실행
+    => cd /home/agent-admin/agent-app
+
+    2-1. 애플리케이션 기본 디렉터리
+        => sudo chown agent-admin:agent-common .
+    
+    2-2. 공유 디렉터리
+        => sudo chown agent-admin:agent-common upload_files
+    
+    2-3. API 키 디렉터리
+        => sudo chown agent-admin:agent-core api_keys
+    
+    2-4. 스크립트 디렉터리
+        => sudo chown agent-dev:agent-core bin
+    
+    2-5. 로그 디렉터리
+        => sudo chown agent-admin:agent-core /var/log/agent-app
+    
+    2-6. chown과 chgrp의 차이
+        => chown은 소유자와 소유 그룹 변경 가능 / chgrp는 소유 그룹만 변경 가능 / chmod는 접근 권한 변경
+
+
+3. 변경 결과 검증
+    => ls -ld ~/agent-app
+    => ls -l ~/agent-app
+    => ls -ld /var/log/agent-app
+
+
+4. 최종적으로 구성될 소유권 구조
+    4-1. agent-app/
+        => agent-admin : agent-common
+    4-2. upload_files/
+        => agent-admin : agent-common
+    4-3. api_keys/
+        => agent-admin : agent-core
+    4-4. bin/
+        => agent-dev : agent-core
+    4-5. /var/log/agent-app/
+        => agent-admin : agent-core
+
+
+5. 접근 권한 설정
+    => 작업 디렉터리로 이동 -> cd /home/agent-admin/agent-app
+    
+    5-1. 애플리케이션 기본 디렉터리
+        => sudo chmod 750 .
+    
+    5-2. 공유 디렉터리
+        => sudo chmod 770 upload_files
+    
+    5-3. API 키 디렉터리
+        => sudo chmod 770 api_keys
+    
+    5-4. 스크립트 디렉터리
+        => sudo chmod 750 bin
+    
+    5-5. 로그 디렉터리
+        => sudo chmod 770 /var/log/agent-app
+    
+    5-6. 파일 생성이나 삭제를 정상적으로 수행하기 위해서는 디렉터리의 w와 x 권한이 필요합니다.
+
+
+6. 설정 결과 확인
+    => ls -ld /home/agent-admin/agent-app
+    => ls -l /home/agent-admin/agent-app
+    => ls -ld /var/log/agent-app
+
+
+7. 예상 출력
+    => drwxr-x--- agent-admin agent-common agent-app
+    => drwxrwx--- agent-admin agent-common upload_files
+    => drwxrwx--- agent-admin agent-core   api_keys
+    => drwxr-x--- agent-dev   agent-core   bin
+    => drwxrwx--- agent-admin agent-core   /var/log/agent-app
+
+
+8. 특수 권한 적용
+    => upload_files의 소유 그룹은 agent-common, agent-admin
+    => agent-dev 소유자가 upload_files에 파일 생성
+    => upload_files/test.txt의 소유 그룹은 agent-dev
+    => agent-common이 되기를 바람 -> SGID를 적용하면 이 문제를 해결할 수 있습니다.
+    => 파일의 소유자는 생성한 사용자 그대로 유지되지만, 소유 그룹은 부모 디렉터리로부터 상속받습니다.
+
+
+9. SGID 적용 대상
+    디렉터리	            기존 권한	변경 권한	   상속할 그룹
+    agent-app	          750	    750	        미적용
+    upload_files	      770	    2770	    agent-common
+    api_keys	          770	    2770	    agent-core
+    bin	                  750	    2750	    agent-core
+    /var/log/agent-app	  770	    2770	    agent-core
+
+
+10. SGID 설정
+    
+    10-1. cd /home/agent-admin/agent-app
+
+    10-2. upload_files SGID 설정
+        => sudo chmod g+s upload_files
+    
+    10-3. api_keys SGID 설정
+        => sudo chmod g+s api_keys
+    
+    10-4. bin SGID 설정
+        => sudo chmod g+s bin
+    
+    10-5. /var/log/agent-app SGID 설정
+        => sudo chmod g+s /var/log/agent-app
+
+
+11. 설정 결과 확인
+    => ls -l /home/agent-admin/agent-app
+    => ls -ld /var/log/agent-app
+    => 그룹의 실행 권한 위치에 x 대신 s가 표시되는 것을 확인합니다.
+
+
+12. SGID만으로 해결되지 않는 문제
+    => SGID는 소유 그룹을 상속시키지만, 접근 권한까지 상속시키지는 않습니다.
+    => agent-dev가 파일을 생성
+    => -rw-r--r-- agent-dev agent-common test.txt
+    => 소유 그룹은 올바르게 설정되었지만 그룹에 쓰기 권한이 없습니다.
+    => agent-test가 해당 파일을 수정할 수 없습니다.
+
+
+13. ACL 설치 확인
+    => which getfacl
+    => which setfacl
+    => 설치 x -> sudo apt install acl
+
+
+14. 상위 디렉터리 통과 권한 설정
+    => 현재 디렉터리 구조
+    => /home/agent-admin/agent-app/upload_files/
+    => /home/agent-admin/agent-app/api_keys/
+    => /home/agent-admin/agent-app/bin/
+    => agent-dev와 agent-test가 upload_files에 대한 접근 권한을 가지고 있더라도
+         /home/agent-admin을 통과할 수 없다면 접근이 불가능합니다.
+    => 그렇다고 기타 사용자 전체에게 x 권한을 부여하는 것은 최소 권한 원칙에 적합하지 않습니다.
+    => ACL을 이용하여 agent-common 그룹에만 통과 권한을 부여
+
+
+15. ACL 이용해서 agent-common 그룹에만 통과 권한 부여
+    => sudo setfacl -m g:agent-common:--x /home/agent-admin
+
+16. 설정 결과 확인
+    => getfacl /home/agent-admin
+    => agent-common 그룹 구성원은 홈 디렉터리의 파일 목록을 조회할 수는 없지만 
+        경로를 알고 있는 하위 디렉터리에는 해당 디렉터리의 권한에 따라 접근할 수 있습니다.
+    => 기존 other 권한이 남아 있다면 최소 권한 정책에 맞게 제거
+    => sudo chmod o-rwx /home/agent-admin
+
+
+17. Default ACL 설정
+    => cd /home/agent-admin/agent-app
+    => sudo setfacl -d -m u::rwx,g::rwx,o::--- upload_files
+    => sudo setfacl -d -m u::rwx,g::rwx,o::--- api_keys
+    => sudo setfacl -d -m u::rwx,g::rwx,o::--- /var/log/agent-app
+    => sudo setfacl -d -m u::rwx,g::r-x,o::--- bin
+
+
+18. 명령어 분석
+    => setfacl -d -m u::rwx,g::rwx,o::--- upload_files
+    구성 요소	의미
+    -d	      Default ACL 설정
+    -m	      ACL 추가 또는 수정
+    u::rwx	  소유자 권한
+    g::rwx	  소유 그룹 권한
+    o::---	  기타 사용자 권한
+
+
+19. 설정 결과 확인
+    => getfacl upload_files
+    => getfacl api_keys
+    => getfacl bin
+    => getfacl /var/log/agent-app

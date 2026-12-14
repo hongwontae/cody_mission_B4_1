@@ -1,0 +1,79 @@
+1. 최종 권한 정책
+    디렉터리	        agent-admin	    agent-dev	agent-test
+    agent-app	        rwx	            r-x	        r-x
+    upload_files	    rwx	            rwx	        rwx
+    api_keys	        rwx	            rwx	        ---
+    bin	                r-x	            rwx	        ---
+    /var/log/agent-app	rwx	            rwx	        ---
+
+
+2. agent-admin 계정 검증
+    => sudo -iu agent-admin
+
+    2-1. 각 파일 생성
+        => cd /home/agent-admin/agent-app
+        => touch upload_files/admin_test.txt
+        => touch api_keys/admin_test.txt
+        => touch /var/log/agent-app/admin_test.txt
+    
+    2-2. 파일의 소유권과 접근 권한을 확인
+        => ls -l upload_files
+        => ls -l api_keys
+        => ls -l /var/log/agent-app
+    
+    2-3. 결과
+        => -rw-rw---- agent-admin agent-common admin_test.txt
+        => -rw-rw---- agent-admin agent-core   admin_test.txt
+        => -rw-rw---- agent-admin agent-core   admin_test.txt
+
+
+3. agent-dev 계정 검증
+    => 
+
+    3-1. 각 파일 생성
+        => cd /home/agent-admin/agent-app
+        => touch upload_files/dev_test.txt
+        => touch api_keys/dev_test.txt
+        => touch bin/dev_test.txt
+        => touch /var/log/agent-app/dev_test.txt
+    
+    3-2. 다른 사용자가 생성한 파일 수정
+        => echo "Modified by agent-dev" >> upload_files/admin_test.txt
+        => echo "Modified by agent-dev" >> api_keys/admin_test.txt
+        => echo "Modified by agent-dev" >> /var/log/agent-app/admin_test.txt
+    
+    3-3. 확인
+        => ls -l upload_files
+        => ls -l api_keys
+        => ls -l bin
+        => ls -l /var/log/agent-app
+
+
+4. agent-test 계정 검증
+    => exit
+    => sudo -iu agent-test
+
+    4-1. 공유 디렉터리 접근
+        => cd /home/agent-admin/agent-app
+        => ls upload_files
+        => touch upload_files/test_test.txt
+        => echo "Modified by agent-test" >> upload_files/admin_test.txt
+        => echo "Modified by agent-test" >> upload_files/dev_test.txt
+        => 모두 성공해야 합니다.
+    
+    4-2. API 키 디렉터리 접근
+        => ls api_keys
+        => cd api_keys
+        => touch api_keys/test_test.txt
+        => 모두 실패해야 합니다.
+    
+    4-3. 로그 디렉터리 접근
+        => ls /var/log/agent-app
+        => touch /var/log/agent-app/test_test.txt
+        => 모두 실패해야 합니다.
+    
+    4-4. 스크립트 디렉터리 접근
+        => ls bin
+        => touch bin/test_test.txt
+        => 모두 실패해야 합니다.
+    
